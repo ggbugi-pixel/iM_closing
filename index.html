@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>일마감 대사 대시보드</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  /* iM 공식 Primary */
+  --mint:    #00C7A9;   /* iM Mint  */
+  --lime:    #E2F15E;   /* iM Lime  */
+  /* iM 공식 Secondary */
+  --imblue:  #7DB5FF;   /* iM Blue  */
+  --impurple:#D1B5FF;   /* iM Purple*/
+  --imlb:    #53E1E5;   /* iM Light Blue */
+  --imbeige: #CDC9B7;   /* iM Beige */
+  --imgray:  #666666;   /* iM Gray  */
+  /* 헤더/다크 배경 → Mint 계열 다크 */
+  --navy:    #007A69;
+  --navy2:   #009982;
+  --navy3:   #00C7A9;
+  /* 포인트 블루 → iM Blue */
+  --blue:    #5A9EE8;
+  --blue2:   #7DB5FF;
+  /* 성공(녹) → Mint */
+  --green:   #00C7A9;
+  --glt:     #E6FAF6;
+  --gbdr:    #80E8D8;
+  /* 에러(빨) */
+  --red:     #E53935;
+  --rlt:     #FFEBEE;
+  --rbdr:    #FFCDD2;
+  /* 경고(주황) */
+  --ora:     #F57C00;
+  --olt:     #FFF3E0;
+  --obdr:    #FFE0B2;
+  /* 중립 그레이 */
+  --g50:     #F5FDFC;
+  --g100:    #E8F9F6;
+  --g200:    #C5EDE7;
+  --g300:    #96D9D0;
+  --g400:    #66B8AE;
+  --g500:    #4A9A91;
+  --g600:    #2E7A72;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#F2FDFB;color:#111827;min-height:100vh}
+.hdr{background:linear-gradient(105deg,#00C7A9 0%,#5AC9B8 50%,#00C7A9 100%);height:56px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.hdr-l{display:flex;align-items:center;gap:12px}
+.logo{background:rgba(0,0,0,.2);color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 9px;border-radius:4px}
+.hdr-t{color:#fff;font-size:15px;font-weight:600}
+.hdr-s{color:rgba(255,255,255,.4);font-size:12px;margin-left:4px}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 28px}
+.bar{background:#fff;border-radius:10px;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;border:1px solid var(--g200);box-shadow:0 2px 6px rgba(12,30,58,.06)}
+.bar-l{display:flex;align-items:center;gap:14px}
+.lbl{font-size:11px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.dinp{font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:500;color:var(--navy);border:1.5px solid var(--g200);border-radius:6px;padding:5px 11px;width:155px;letter-spacing:1px;outline:none}
+.dinp:focus{border-color:var(--blue2)}
+.btn-run{background:linear-gradient(135deg,#00C7A9,#009982);color:#fff;border:none;padding:9px 22px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;box-shadow:0 3px 10px rgba(29,95,168,.3)}
+.btn-run:hover{filter:brightness(1.1)}
+.bsm{padding:4px 10px;font-size:11px;border-radius:4px;background:var(--g100);color:var(--g600);border:1px solid var(--g200);cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.bsm:hover{background:var(--g200)}
+.bdel{background:var(--rlt);color:var(--red);border-color:var(--rbdr)}
+.icard{background:#fff;border-radius:10px;border:1px solid var(--g200);box-shadow:0 2px 6px rgba(12,30,58,.06);margin-bottom:18px;overflow:hidden}
+.icard-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#E6FAF6;border-bottom:1px solid var(--g200)}
+.ititle{font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;user-select:none}
+.pills{display:flex;gap:5px}
+.pill{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:'Noto Sans KR',sans-serif;background:var(--g100);color:var(--g500)}
+.pill.on{background:#00C7A9;color:#fff}
+.ibody{padding:16px 18px}
+.pane{display:none}
+.pane.on{display:block}
+.hint{font-size:11px;color:var(--g400);margin-bottom:7px;font-family:'IBM Plex Mono',monospace;background:var(--g50);border:1px solid var(--g200);border-radius:4px;padding:5px 9px;display:inline-block}
+textarea{width:100%;height:140px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--g600);border:1.5px solid var(--g200);border-radius:6px;padding:9px 11px;resize:vertical;outline:none;background:#FAFBFD;line-height:1.5}
+textarea:focus{border-color:var(--blue2);background:#fff}
+textarea::placeholder{color:var(--g300)}
+.cash-sec{margin-top:14px}
+.cash-title{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:7px}
+.cash-rows{display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+.crow{display:flex;gap:7px;align-items:center}
+.crow input{border:1.5px solid var(--g200);border-radius:5px;padding:5px 9px;outline:none;font-size:12px;font-family:'Noto Sans KR',sans-serif}
+.crow input:focus{border-color:var(--blue2)}
+.cin-a{width:150px;font-family:'IBM Plex Mono',monospace}
+.cin-m{flex:1}
+.stitle{font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.7px;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.stitle::before{content:'';width:3px;height:12px;background:#00C7A9;border-radius:2px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.scard{background:#fff;border-radius:10px;padding:17px 19px;border:1px solid var(--g200);box-shadow:0 2px 6px rgba(12,30,58,.06);position:relative;overflow:hidden}
+.scard::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.sc-b::after{background:linear-gradient(90deg,#00C7A9,#E2F15E)}
+.sc-g::after{background:linear-gradient(90deg,#00C7A9,#009982)}
+.sc-r::after{background:var(--red)}
+.sc-lbl{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.sc-val{font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:500;color:var(--navy);line-height:1.2}
+.sc-sub{font-size:11px;color:var(--g400);margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:4px;margin-top:7px}
+.bok{background:#E6FAF6;color:#006B5B}
+.berr{background:var(--rlt);color:#991B1B}
+.alert{border-radius:8px;padding:11px 15px;display:flex;align-items:flex-start;gap:9px;margin-bottom:11px;font-size:12px;line-height:1.5}
+.al-ok{background:var(--glt);border:1px solid var(--gbdr);color:#065F46}
+.al-err{background:var(--rlt);border:1px solid var(--rbdr);color:#991B1B}
+.al-warn{background:var(--olt);border:1px solid var(--obdr);color:#92400E}
+.tw{background:#fff;border-radius:10px;border:1px solid var(--g200);box-shadow:0 2px 6px rgba(12,30,58,.06);overflow:hidden;margin-bottom:18px}
+.tw-hdr{padding:12px 17px;background:#E6FAF6;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between}
+.tw-t{font-size:13px;font-weight:700;color:var(--navy)}
+.tbadge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.tb-b{background:#EFF6FF;color:#1D4ED8}
+.tb-g{background:#ECFDF5;color:#065F46}
+.tb-o{background:#FFFBEB;color:#92400E}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#007A69;color:#fff;padding:8px 13px;text-align:right;font-weight:600;font-size:11px;white-space:nowrap}
+th.L,td.L{text-align:left}
+td{padding:8px 13px;text-align:right;border-bottom:1px solid var(--g100);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--g600);white-space:nowrap}
+td.L{font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:500;color:var(--navy)}
+tr:hover td{background:#F4F8FF}
+tr.r-cash td{background:#FFFBEB}
+tr.r-cash td.L{color:var(--ora);font-weight:700}
+tr.r-tot td{background:#007A69;color:#fff;font-weight:700;border-bottom:none;font-family:'IBM Plex Mono',monospace}
+tr.r-tot td.L{color:#fff;font-family:'IBM Plex Mono',monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.footer{text-align:center;padding:18px;color:var(--g400);font-size:11px;border-top:1px solid var(--g200);margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <!-- iM 로고 -->
+    <div class="logo">iM라이프</div>
+    <div>
+      <span class="hdr-t">일마감 대사 대시보드</span>
+      <span class="hdr-s">Daily Closing Reconciliation</span>
+    </div>
+  </div></div>
+</div>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="bar-l">
+      <div>
+        <div class="lbl">마감 기준일</div>
+        <input class="dinp" id="dt" type="text" placeholder="YYYYMMDD" maxlength="8">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div class="lbl">샘플 케이스 불러오기</div>
+        <div style="display:flex;gap:6px">
+          <button class="bsm" onclick="loadCase('20260330')" style="background:#E6FAF6;color:#006B5B;border-color:#80E8D8;font-weight:700">✅ 20260330 (완전일치)</button>
+          <button class="bsm" onclick="loadCase('20260331')" style="background:#FEF3C7;color:#92400E;border-color:#FDE68A;font-weight:700">⚠️ 20260331 (현금입금 286,000)</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn-run" onclick="runReconcile()">▶ 대사 실행</button>
+  </div>
+
+  <div class="icard">
+    <div class="icard-hdr">
+      <div class="ititle" onclick="toggleBody()">📋 쿼리 데이터 입력 &nbsp;<span id="ticon">▲</span></div>
+      <div class="pills">
+        <button class="pill on" onclick="showTab('cp',this)">전표 CP</button>
+        <button class="pill" onclick="showTab('np',this)">전표 NP</button>
+        <button class="pill" onclick="showTab('proc',this)">처리계</button>
+        <button class="pill" onclick="showTab('bank',this)">통장</button>
+      </div>
+    </div>
+    <div class="ibody" id="ibody">
+      <div class="pane on" id="pane-cp">
+        <div class="hint">계정코드 | 계정명 | 차변금액 | 대변금액</div>
+        <textarea id="ta-cp" placeholder="SQL 결과 붙여넣기"></textarea>
+        <button class="bsm" style="margin-top:5px" onclick="loadSample('cp')">샘플 데이터</button>
+      </div>
+      <div class="pane" id="pane-np">
+        <div class="hint">계정코드 | 계정명 | 차변금액 | 대변금액</div>
+        <textarea id="ta-np" placeholder="SQL 결과 붙여넣기"></textarea>
+        <button class="bsm" style="margin-top:5px" onclick="loadSample('np')">샘플 데이터</button>
+      </div>
+      <div class="pane" id="pane-proc">
+        <div class="hint">계약처리사유 | 지급급부구분명 | 지급급부상세구분명 | 지급금액 | 기본가산이자</div>
+        <textarea id="ta-proc" placeholder="SQL 결과 붙여넣기"></textarea>
+        <button class="bsm" style="margin-top:5px" onclick="loadSample('proc')">샘플 데이터</button>
+      </div>
+      <div class="pane" id="pane-bank">
+        <div class="hint">모계좌은행명 | 모계좌은행코드 | 실제출금금액</div>
+        <textarea id="ta-bank" placeholder="SQL 결과 붙여넣기"></textarea>
+        <button class="bsm" style="margin-top:5px" onclick="loadSample('bank')">샘플 데이터</button>
+        <div class="cash-sec">
+          <div class="cash-title">💵 현금입금 수동 입력</div>
+          <div class="cash-rows" id="cashRows">
+            <div class="crow">
+              <input class="cin-a" type="text" placeholder="금액">
+              <input class="cin-m" type="text" placeholder="메모">
+              <button class="bsm bdel" onclick="delCash(this)">✕</button>
+            </div>
+          </div>
+          <button class="bsm" onclick="addCash()">+ 행 추가</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div id="alerts"></div>
+    <div class="stitle">요약 현황</div>
+    <div class="cards" id="cards"></div>
+    <div class="stitle">계정과목별 전표 상세</div>
+    <div class="tw">
+      <div class="tw-hdr"><span class="tw-t">전표 대사 — CP(지급) + NP(수금)</span><span class="tbadge tb-b">쿼리1 + 쿼리3</span></div>
+      <div class="tscroll">
+        <table><thead><tr>
+          <th class="L">계정코드</th><th class="L">계정명</th>
+          <th>CP 차변</th><th>CP 대변</th><th>NP 차변</th><th>NP 대변</th>
+          <th>합계 차변</th><th>합계 대변</th>
+        </tr></thead><tbody id="tb-slip"></tbody></table>
+      </div>
+    </div>
+    <div class="two">
+      <div class="tw">
+        <div class="tw-hdr"><span class="tw-t">실제처리계 지급 상세</span><span class="tbadge tb-g">쿼리2</span></div>
+        <div class="tscroll">
+          <table><thead><tr>
+            <th class="L">계약처리사유</th><th class="L">급부구분</th><th class="L">급부상세</th>
+            <th>지급금액</th><th>가산이자</th>
+          </tr></thead><tbody id="tb-proc"></tbody></table>
+        </div>
+      </div>
+      <div class="tw">
+        <div class="tw-hdr"><span class="tw-t">통장 출금 + 현금입금</span><span class="tbadge tb-o">쿼리4 + 수동</span></div>
+        <div class="tscroll">
+          <table><thead><tr>
+            <th class="L">은행명</th><th class="L">은행코드</th><th>출금금액</th><th class="L">비고</th>
+          </tr></thead><tbody id="tb-bank"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">iM라이프생명보험 · 운영기획부 일마감 대사 시스템 v3.0</div>
+</div>
+
+<script>
+/* ===== 전역 유틸 ===== */
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return (isNaN(Number(n)) || n==='' || n===null) ? '—' : Number(n).toLocaleString('ko-KR'); }
+function toN(s){ var v=parseFloat(String(s).replace(/,/g,'').trim()); return isNaN(v)?0:v; }
+function koDate(d){ return (!d||d.length!==8)?d:d.slice(0,4)+'년 '+d.slice(4,6)+'월 '+d.slice(6,8)+'일'; }
+
+/* ===== UI 제어 ===== */
+var _bodyOpen = true;
+function toggleBody(){
+  _bodyOpen = !_bodyOpen;
+  $('ibody').style.display = _bodyOpen ? '' : 'none';
+  $('ticon').textContent = _bodyOpen ? '▲' : '▼';
+}
+function showTab(id, btn){
+  var panes = document.querySelectorAll('.pane');
+  var pills = document.querySelectorAll('.pill');
+  for(var i=0;i<panes.length;i++) panes[i].classList.remove('on');
+  for(var j=0;j<pills.length;j++) pills[j].classList.remove('on');
+  $('pane-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+function addCash(){
+  var d=document.createElement('div');
+  d.className='crow';
+  d.innerHTML='<input class="cin-a" type="text" placeholder="금액"><input class="cin-m" type="text" placeholder="메모"><button class="bsm bdel" onclick="delCash(this)">✕</button>';
+  $('cashRows').appendChild(d);
+}
+function delCash(btn){
+  var rows=document.querySelectorAll('.crow');
+  if(rows.length>1) btn.parentNode.parentNode.removeChild(btn.parentNode);
+  else { var ins=btn.parentNode.querySelectorAll('input'); ins[0].value=''; ins[1].value=''; }
+}
+
+/* ===== 샘플 데이터 ===== */
+var SAMPLES = {};
+SAMPLES.cp330   = ['계정코드\t계정명\t차변금액\t대변금액',
+  '2210410821\t요구불예금_본부가계정_즉시이체_A지역\t0\t75000000',
+  '2210410901\t요구불예금_본부가계정_당일인출_W은행\t1088595000\t0',
+  '2210410902\t요구불예금_본부가계정_당일인출_N은행\t12335000\t0',
+  '2210410903\t요구불예금_본부가계정_당일인출_K은행\t13460000\t0',
+  '2210410905\t요구불예금_본부가계정_당일인출_B은행\t31590000\t0',
+  '3140600013\t상각후원가 금융자산_대출채권_약관대출금_일반형\t75000000\t0',
+  '3312480018\t상각후원가 금융자산_미수채권_보험미수금_기타미수금_기타_급부반환금\t1145980000\t1145980000',
+  '4401200012\t급부미지급금_기타미지급금_보험급부금\t75000000\t75000000',
+  '5301502003\t상각후원가측정_대출이자수익_약관대출이자_일반형\t0\t1145980000'].join('\n');
+SAMPLES.np330   = ['계정코드\t계정명\t차변금액\t대변금액',
+  '10200\t수납요구불예금\t147540\t0',
+  '30100\t수납보험료수익\t0\t147540'].join('\n');
+SAMPLES.proc330 = ['계약처리사유\t지급급부구분명\t지급급부상세구분명\t지급금액\t기본가산이자',
+  '계약해지\t기본급부\t기본급부금(유효)\t2440343952\t0',
+  '부분변제\t여신\t변제원금\t301456\t0',
+  'A_정기변제(완납)\t여신\t변제원금\t117000\t0',
+  'A_정기변제(완납)\t여신\t약정이자\t5340\t0',
+  '정기만기\t여신\t변제원금\t240000\t0',
+  '연금급부\t생존급부\t연금개시축하금\t25667\t0',
+  'A_정기변제(일부)\t여신\t변제원금\t28882\t0',
+  '계약해지\t급부금\t기타급부금(실효가산이자)\t101006\t0',
+  '계약배당\t배당급부\t위험률배당금\t4292\t7440',
+  '고객불만해지\t납입보험료\t실납계속보험료\t19148\t0',
+  '연금해지환급\t생존급부\t연금일시급부\t49993\t0',
+  '전부변제\t여신\t변제원금\t66984\t0',
+  '전부변제\t여신\t약정이자\t11590\t0',
+  '이자수납처리\t여신\t약정이자\t48528\t0',
+  'A_정기변제(일부)\t여신\t약정이자\t36553\t0',
+  'A_자동출금\t여신\t정산금액\t0\t0',
+  '정기만기\t급부금\t기타급부금(만기가산이자)\t20000\t0',
+  '정기만기\t여신\t약정이자\t7285\t0',
+  '생존급부금\t여신\t약정이자\t1154\t0',
+  '연금급부\t여신\t약정이자\t450\t0',
+  '연금해지환급\t생존급부\t연금분할급부\t61782\t7943',
+  '추가여신\t여신\t여신원금\t46463\t0',
+  'A_자동출금\t여신\t약정이자\t36596\t0',
+  '연금급부\t공제세금\t연금소득지방세\t3627\t0',
+  '연금급부\t여신\t변제원금\t3299\t0',
+  '추가여신\t여신\t약정이자\t4894\t0',
+  '계약해지\t공제세금\t기타소득공제세\t28555\t0',
+  '계약해지\t공제세금\t기타소득지방세\t2855\t0',
+  '계약해지\t분할급부\t생존급부금\t32000\t9886',
+  '부분 중도인출\t여신\t약정이자\t4648\t0',
+  '생존급부금\t분할급부\t생존급부금\t86744\t22910',
+  '계약배당\t배당급부\t이자율배당금\t1773\t2797',
+  '계약해지\t여신\t약정이자\t2607\t0',
+  '정기만기\t기본급부\t기본급부금(유효)\t14145\t0',
+  '부분 중도인출\t여신\t변제원금\t34400\t0',
+  '고객불만해지\t\t순보험료투입액\t2761\t0',
+  '연금급부\t생존급부\t연금분할급부\t16216\t8232',
+  '부분 중도인출\t중도인출급부\t중도인출처리수수료\t300\t0',
+  '부분변제\t여신\t약정이자\t18100\t0',
+  '계약해지\t여신\t변제원금\t26969\t0',
+  '연금급부\t배당급부\t이자율배당금\t28873\t796',
+  '신규여신\t여신\t여신원금\t75487\t0',
+  '계약해지\t납입보험료\t미경과위험납입료\t6572\t0',
+  '부분 중도인출\t중도인출급부\t중도부분인출금\t24351\t0',
+  '생존급부금\t여신\t변제원금\t700\t0',
+  '연금급부\t증액급부\t증액연금급부\t17083\t0',
+  '연금급부\t공제세금\t연금소득공제세\t36306\t0',
+  '정기만기\t공제세금\t기타소득공제세\t137\t0',
+  '정기만기\t공제세금\t기타소득지방세\t13\t0'].join('\n');
+SAMPLES.bank330 = ['모계좌은행명\t모계좌은행코드\t실제출금금액',
+  '기업은행\t003\t63180',
+  '우리은행\t020\t2441992770',
+  '국민은행\t004\t26920',
+  '농협(중앙회)\t011\t24670'].join('\n');
+SAMPLES.cp331   = ['계정코드\t계정명\t차변금액\t대변금액',
+  '2210410821\t요구불예금_본부가계정_즉시이체_A지역\t0\t62400000',
+  '2210410901\t요구불예금_본부가계정_당일인출_W은행\t934280000\t0',
+  '2210410902\t요구불예금_본부가계정_당일인출_N은행\t10820000\t0',
+  '2210410903\t요구불예금_본부가계정_당일인출_K은행\t11340000\t0',
+  '2210410905\t요구불예금_본부가계정_당일인출_B은행\t25865220\t0',
+  '3140600013\t상각후원가 금융자산_대출채권_약관대출금_일반형\t62400000\t0',
+  '3312480018\t상각후원가 금융자산_미수채권_보험미수금_기타미수금_기타_급부반환금\t938600000\t938600000',
+  '4401200012\t급부미지급금_기타미지급금_보험급부금\t62400000\t62400000',
+  '5301502003\t상각후원가측정_대출이자수익_약관대출이자_일반형\t0\t938600000',
+  '8899100000\t미결제조정계정\t105220\t105220'].join('\n');
+SAMPLES.np331   = ['계정코드\t계정명\t차변금액\t대변금액',
+  '10200\t수납요구불예금\t147540\t0',
+  '30100\t수납보험료수익\t0\t147540'].join('\n');
+SAMPLES.proc331 = ['계약처리사유\t지급급부구분명\t지급급부상세구분명\t지급금액\t기본가산이자',
+  '계약해지\t기본급부\t기본급부금(유효)\t2000489172\t0',
+  '부분변제\t여신\t변제원금\t301456\t0',
+  'A_정기변제(완납)\t여신\t변제원금\t117000\t0',
+  'A_정기변제(완납)\t여신\t약정이자\t5340\t0',
+  '정기만기\t여신\t변제원금\t240000\t0',
+  '연금급부\t생존급부\t연금개시축하금\t25667\t0',
+  'A_정기변제(일부)\t여신\t변제원금\t28882\t0',
+  '계약해지\t급부금\t기타급부금(실효가산이자)\t101006\t0',
+  '계약배당\t배당급부\t위험률배당금\t4292\t7440',
+  '고객불만해지\t납입보험료\t실납계속보험료\t19148\t0',
+  '연금해지환급\t생존급부\t연금일시급부\t49993\t0',
+  '전부변제\t여신\t변제원금\t66984\t0',
+  '전부변제\t여신\t약정이자\t11590\t0',
+  '이자수납처리\t여신\t약정이자\t48528\t0',
+  'A_정기변제(일부)\t여신\t약정이자\t36553\t0',
+  'A_자동출금\t여신\t정산금액\t0\t0',
+  '정기만기\t급부금\t기타급부금(만기가산이자)\t20000\t0',
+  '정기만기\t여신\t약정이자\t7285\t0',
+  '생존급부금\t여신\t약정이자\t1154\t0',
+  '연금급부\t여신\t약정이자\t450\t0',
+  '연금해지환급\t생존급부\t연금분할급부\t61782\t7943',
+  '추가여신\t여신\t여신원금\t46463\t0',
+  'A_자동출금\t여신\t약정이자\t36596\t0',
+  '연금급부\t공제세금\t연금소득지방세\t3627\t0',
+  '연금급부\t여신\t변제원금\t3299\t0',
+  '추가여신\t여신\t약정이자\t4894\t0',
+  '계약해지\t공제세금\t기타소득공제세\t28555\t0',
+  '계약해지\t공제세금\t기타소득지방세\t2855\t0',
+  '계약해지\t분할급부\t생존급부금\t32000\t9886',
+  '부분 중도인출\t여신\t약정이자\t4648\t0',
+  '생존급부금\t분할급부\t생존급부금\t86744\t22910',
+  '계약배당\t배당급부\t이자율배당금\t1773\t2797',
+  '계약해지\t여신\t약정이자\t2607\t0',
+  '정기만기\t기본급부\t기본급부금(유효)\t14145\t0',
+  '부분 중도인출\t여신\t변제원금\t34400\t0',
+  '고객불만해지\t\t순보험료투입액\t2761\t0',
+  '연금급부\t생존급부\t연금분할급부\t16216\t8232',
+  '부분 중도인출\t중도인출급부\t중도인출처리수수료\t300\t0',
+  '부분변제\t여신\t약정이자\t18100\t0',
+  '계약해지\t여신\t변제원금\t26969\t0',
+  '연금급부\t배당급부\t이자율배당금\t28873\t796',
+  '신규여신\t여신\t여신원금\t75487\t0',
+  '계약해지\t납입보험료\t미경과위험납입료\t6572\t0',
+  '부분 중도인출\t중도인출급부\t중도부분인출금\t24351\t0',
+  '생존급부금\t여신\t변제원금\t700\t0',
+  '연금급부\t증액급부\t증액연금급부\t17083\t0',
+  '연금급부\t공제세금\t연금소득공제세\t36306\t0',
+  '정기만기\t공제세금\t기타소득공제세\t137\t0',
+  '정기만기\t공제세금\t기타소득지방세\t13\t0'].join('\n');
+SAMPLES.bank331 = ['모계좌은행명\t모계좌은행코드\t실제출금금액',
+  '기업은행\t003\t63180',
+  '우리은행\t020\t2001851990',
+  '국민은행\t004\t26920',
+  '농협(중앙회)\t011\t24670'].join('\n');
+SAMPLES.cp   = SAMPLES.cp330;
+SAMPLES.np   = SAMPLES.np330;
+SAMPLES.proc = SAMPLES.proc330;
+SAMPLES.bank = SAMPLES.bank330;
+
+function loadCase(dt){
+  var sfx = dt==='20260331'?'331':'330';
+  $('dt').value = dt;
+  $('ta-cp').value   = SAMPLES['cp'+sfx];
+  $('ta-np').value   = SAMPLES['np'+sfx];
+  $('ta-proc').value = SAMPLES['proc'+sfx];
+  $('ta-bank').value = SAMPLES['bank'+sfx];
+  /* 현금입금 초기화 */
+  var rows=document.querySelectorAll('.crow');
+  var ins=rows[0].querySelectorAll('input');
+  if(dt==='20260331'){
+    ins[0].value='286000';
+    ins[1].value='창구현금납부 - 계약번호 CP-2026-0331-0412 (박○○)';
+  } else {
+    ins[0].value=''; ins[1].value='';
+  }
+}
+function loadSample(key){
+  $('ta-'+key).value = SAMPLES[key];
+}
+
+/* ===== 파싱 ===== */
+function isHdr(cells, from){
+  for(var i=from; i<cells.length; i++){
+    var v=cells[i].replace(/,/g,'').trim();
+    if(v!=='' && !isNaN(Number(v))) return false;
+  }
+  return true;
+}
+function splitRows(text){
+  if(!text||!text.trim()) return [];
+  var lines=text.trim().split('\n');
+  var result=[];
+  for(var i=0;i<lines.length;i++){
+    var cells=lines[i].split('\t');
+    for(var j=0;j<cells.length;j++) cells[j]=cells[j].trim();
+    if(cells.length>=2) result.push(cells);
+  }
+  return result;
+}
+function parseSlip(text){
+  var rows=splitRows(text), out=[];
+  for(var i=0;i<rows.length;i++){
+    var c=rows[i];
+    if(isHdr(c,2)) continue;
+    if(c[0]||c[1]) out.push({code:c[0]||'',name:c[1]||'',debit:toN(c[2]),credit:toN(c[3])});
+  }
+  return out;
+}
+function parseProc(text){
+  var rows=splitRows(text), out=[];
+  for(var i=0;i<rows.length;i++){
+    var c=rows[i];
+    if(isHdr(c,3)) continue;
+    if(c[0]||c[1]||c[2]) out.push({r:c[0]||'',g1:c[1]||'',g2:c[2]||'',amt:toN(c[3]),intr:toN(c[4])});
+  }
+  return out;
+}
+function parseBank(text){
+  var rows=splitRows(text), out=[];
+  for(var i=0;i<rows.length;i++){
+    var c=rows[i];
+    if(isHdr(c,2)) continue;
+    if(c[0] && c[0].indexOf('SF_CO')<0) out.push({name:c[0]||'',code:c[1]||'',amt:toN(c[2])});
+  }
+  return out;
+}
+function parseCash(){
+  var rows=document.querySelectorAll('.crow'), out=[];
+  for(var i=0;i<rows.length;i++){
+    var ins=rows[i].querySelectorAll('input');
+    var a=toN(ins[0].value);
+    if(a>0) out.push({amt:a, memo:ins[1].value.trim()});
+  }
+  return out;
+}
+
+/* ===== 대사 실행 ===== */
+function runReconcile(){
+  var dv=$('dt').value.replace(/[^0-9]/g,'');
+  if(dv.length!==8){ alert('마감일자를 YYYYMMDD 형식으로 입력해주세요.'); return; }
+
+  var cpD=parseSlip($('ta-cp').value);
+  var npD=parseSlip($('ta-np').value);
+  var prD=parseProc($('ta-proc').value);
+  var bkD=parseBank($('ta-bank').value);
+  var csD=parseCash();
+
+  if(!cpD.length && !npD.length){ alert('전표 데이터(CP 또는 NP)를 입력해주세요.'); return; }
+
+  var cpDb=0,cpCr=0,npDb=0,npCr=0;
+  for(var i=0;i<cpD.length;i++){ cpDb+=cpD[i].debit; cpCr+=cpD[i].credit; }
+  for(var j=0;j<npD.length;j++){ npDb+=npD[j].debit; npCr+=npD[j].credit; }
+  var totD=cpDb+npDb, totC=cpCr+npCr;
+
+  var prAmt=0,prInt=0;
+  for(var k=0;k<prD.length;k++){ prAmt+=prD[k].amt; prInt+=prD[k].intr; }
+  var prTot=prAmt+prInt;
+
+  var bkTot=0,csTot=0;
+  for(var m=0;m<bkD.length;m++) bkTot+=bkD[m].amt;
+  for(var n=0;n<csD.length;n++) csTot+=csD[n].amt;
+  var bkGrand=bkTot+csTot;
+
+  var d1=totC-prTot, d2=totC-bkGrand;
+
+  var ST={dv:dv,cpD:cpD,npD:npD,prD:prD,bkD:bkD,csD:csD,
+    cpDb:cpDb,cpCr:cpCr,npDb:npDb,npCr:npCr,totD:totD,totC:totC,
+    prAmt:prAmt,prInt:prInt,prTot:prTot,
+    bkTot:bkTot,csTot:csTot,bkGrand:bkGrand,d1:d1,d2:d2};
+
+  $('result').style.display='';
+  drawAlerts(ST);
+  drawCards(ST);
+  drawSlip(ST);
+  drawProc(ST);
+  drawBank(ST);
+  $('result').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===== 렌더 ===== */
+function drawAlerts(s){
+  var h='';
+  if(s.d1===0 && s.d2===0){
+    h+='<div class="alert al-ok"><span style="font-size:15px">✅</span><div><strong>전표 · 처리계 · 통장 모두 일치</strong> — 일마감 완료 ('+koDate(s.dv)+')</div></div>';
+  } else {
+    if(s.d1!==0) h+='<div class="alert al-err"><span style="font-size:15px">❌</span><div><strong>전표 vs 처리계 불일치</strong> — 차이금액 <strong>'+fmt(s.d1)+'원</strong></div></div>';
+    if(s.d2!==0) h+='<div class="alert al-err"><span style="font-size:15px">❌</span><div><strong>전표 vs 통장 불일치</strong> — 차이금액 <strong>'+fmt(s.d2)+'원</strong></div></div>';
+  }
+  if(s.csTot>0) h+='<div class="alert al-warn"><span style="font-size:15px">⚠️</span><div><strong>현금입금 수동반영 '+s.csD.length+'건 ('+fmt(s.csTot)+'원)</strong> — 원천 증빙 확인 필요</div></div>';
+  $('alerts').innerHTML=h;
+}
+
+function drawCards(s){
+  function ok(t){ return '<span class="badge bok">'+t+'</span>'; }
+  function er(t){ return '<span class="badge berr">'+t+'</span>'; }
+  var c=[
+    {cls:'sc-b',lbl:'전표 차변 합계',val:s.totD,sub:'CP '+fmt(s.cpDb)+' / NP '+fmt(s.npDb),
+     badge:s.totD===s.totC?ok('✅ 차변=대변'):er('❌ 차변≠대변')},
+    {cls:'sc-b',lbl:'전표 대변 합계',val:s.totC,sub:'CP '+fmt(s.cpCr)+' / NP '+fmt(s.npCr),badge:''},
+    {cls:'sc-g',lbl:'처리계 지급합계',val:s.prTot,sub:'지급 '+fmt(s.prAmt)+' + 가산이자 '+fmt(s.prInt),
+     badge:s.d1===0?ok('✅ 전표 일치'):er('❌ 불일치 ('+fmt(Math.abs(s.d1))+'원)')},
+    {cls:s.d2===0?'sc-g':'sc-r',lbl:'통장+현금 합계',val:s.bkGrand,sub:'통장 '+fmt(s.bkTot)+' + 현금 '+fmt(s.csTot),
+     badge:s.d2===0?ok('✅ 전표 일치'):er('❌ 불일치 ('+fmt(Math.abs(s.d2))+'원)')},
+  ];
+  var h='';
+  for(var i=0;i<c.length;i++){
+    h+='<div class="scard '+c[i].cls+'">'+
+      '<div class="sc-lbl">'+c[i].lbl+'</div>'+
+      '<div class="sc-val">'+fmt(c[i].val)+'</div>'+
+      '<div class="sc-sub">'+c[i].sub+'</div>'+c[i].badge+'</div>';
+  }
+  $('cards').innerHTML=h;
+}
+
+function drawSlip(s){
+  var map={}, keys=[];
+  var i,r,k;
+  for(i=0;i<s.cpD.length;i++){
+    r=s.cpD[i]; k=r.code||r.name;
+    if(!map[k]){ map[k]={code:r.code,name:r.name,cpD:0,cpC:0,npD:0,npC:0}; keys.push(k); }
+    map[k].cpD+=r.debit; map[k].cpC+=r.credit;
+  }
+  for(i=0;i<s.npD.length;i++){
+    r=s.npD[i]; k=r.code||r.name;
+    if(!map[k]){ map[k]={code:r.code,name:r.name,cpD:0,cpC:0,npD:0,npC:0}; keys.push(k); }
+    map[k].npD+=r.debit; map[k].npC+=r.credit;
+  }
+  keys.sort();
+  var tCpD=0,tCpC=0,tNpD=0,tNpC=0,h='';
+  for(i=0;i<keys.length;i++){
+    r=map[keys[i]];
+    tCpD+=r.cpD;tCpC+=r.cpC;tNpD+=r.npD;tNpC+=r.npC;
+    h+='<tr>'+
+      '<td class="L">'+r.code+'</td><td class="L">'+r.name+'</td>'+
+      '<td>'+(r.cpD?fmt(r.cpD):'—')+'</td><td>'+(r.cpC?fmt(r.cpC):'—')+'</td>'+
+      '<td>'+(r.npD?fmt(r.npD):'—')+'</td><td>'+(r.npC?fmt(r.npC):'—')+'</td>'+
+      '<td>'+((r.cpD+r.npD)?fmt(r.cpD+r.npD):'—')+'</td>'+
+      '<td>'+((r.cpC+r.npC)?fmt(r.cpC+r.npC):'—')+'</td></tr>';
+  }
+  h+='<tr class="r-tot"><td class="L">TOTAL</td><td class="L">합 계</td>'+
+    '<td>'+fmt(tCpD)+'</td><td>'+fmt(tCpC)+'</td>'+
+    '<td>'+fmt(tNpD)+'</td><td>'+fmt(tNpC)+'</td>'+
+    '<td>'+fmt(tCpD+tNpD)+'</td><td>'+fmt(tCpC+tNpC)+'</td></tr>';
+  $('tb-slip').innerHTML=h;
+}
+
+function drawProc(s){
+  var tA=0,tI=0,h='';
+  for(var i=0;i<s.prD.length;i++){
+    var r=s.prD[i]; tA+=r.amt; tI+=r.intr;
+    h+='<tr>'+
+      '<td class="L">'+r.r+'</td><td class="L">'+r.g1+'</td><td class="L">'+r.g2+'</td>'+
+      '<td>'+fmt(r.amt)+'</td><td>'+(r.intr?fmt(r.intr):'—')+'</td></tr>';
+  }
+  h+='<tr class="r-tot"><td class="L">TOTAL</td><td class="L">합 계</td><td></td>'+
+    '<td>'+fmt(tA)+'</td><td>'+fmt(tI)+'</td></tr>';
+  $('tb-proc').innerHTML=h;
+}
+
+function drawBank(s){
+  var tot=0,h='';
+  for(var i=0;i<s.bkD.length;i++){
+    var r=s.bkD[i]; tot+=r.amt;
+    h+='<tr><td class="L">'+r.name+'</td><td class="L">'+r.code+'</td>'+
+      '<td>'+fmt(r.amt)+'</td><td class="L">—</td></tr>';
+  }
+  for(var j=0;j<s.csD.length;j++){
+    var c=s.csD[j]; tot+=c.amt;
+    h+='<tr class="r-cash"><td class="L">현금입금 (수동)</td><td class="L">—</td>'+
+      '<td>'+fmt(c.amt)+'</td><td class="L" style="font-size:11px">'+c.memo+'</td></tr>';
+  }
+  h+='<tr class="r-tot"><td class="L">TOTAL</td><td class="L">합 계</td><td>'+fmt(tot)+'</td><td></td></tr>';
+  $('tb-bank').innerHTML=h;
+}
+</script>
+</body>
+</html>
